@@ -1,0 +1,168 @@
+
+
+// // components/PeopleYouMayKnow.jsx
+// "use client";
+// import React, { useState } from "react";
+// import Button from "../components/Button";
+
+// function ProfileAvatar({ name, image }) {
+//   const [imgError, setImgError] = useState(false);
+
+//   if (!image || imgError) {
+//     return (
+//       <div className="w-[60px] h-[60px] flex items-center justify-center bg-gray-200 text-gray-600 font-semibold rounded-full">
+//         {name ? name.charAt(0).toUpperCase() : "?"}
+//       </div>
+//     );
+//   }
+
+//   return (
+//     // using native <img> to avoid Next image config complexity for dynamic blobs
+//     <img
+//       src={image}
+//       alt={name}
+//       width={60}
+//       height={60}
+//       className="rounded-full w-[60px] h-[60px] object-cover border"
+//       onError={() => setImgError(true)}
+//     />
+//   );
+// }
+
+// export default function PeopleYouMayKnow({ users = [], currentUserId = null }) {
+//   // show all users except current user
+//   const suggestions = users.filter((u) => u.id !== currentUserId);
+
+//   return (
+//     <div className="p-5 bg-[#10151B] border rounded-[30px] border-gray-400 pr-2">
+//       <div className="flex justify-between my-2">
+//         <h2 className="text-white font-semibold text-lg">Profile Analytics</h2>
+//         <a href="/#" className="text-blue-700 font-medium hover:underline">View All</a>
+//       </div>
+
+//       <div className="space-y-5">
+//         {(suggestions.length ? suggestions : users).slice(0, 3).map((person, idx) => (
+//           <div key={person.id ?? idx}>
+//             <div className="flex items-center gap-3">
+//               <ProfileAvatar name={person.name} image={person.avatar || person.avatar} />
+//               <div>
+//                 <h4 className="font-semibold text-white">{person.name}</h4>
+//                 <p className="text-sm text-gray-100">{person.headline || person.role}</p>
+
+//                 <div className="flex items-center gap-2 mt-2">
+//                   <div className="flex -space-x-2">
+//                     {/* mutual connections placeholders */}
+//                     <div className="w-6 h-6 rounded-full bg-gray-300 border-2 border-white text-xs flex items-center justify-center text-gray-600">A</div>
+//                     <div className="w-6 h-6 rounded-full bg-gray-300 border-2 border-white text-xs flex items-center justify-center text-gray-600">B</div>
+//                     <div className="w-6 h-6 rounded-full bg-gray-300 border-2 border-white text-xs flex items-center justify-center text-gray-600">C</div>
+//                   </div>
+//                   <p className="text-xs text-gray-200">3 mutual connections</p>
+//                 </div>
+//               </div>
+//             </div>
+
+//             <Button icon={null} showIcon buttonclass="!w-full !justify-center mt-4 text-white">
+//               Connect
+//             </Button>
+//           </div>
+//         ))}
+//       </div>
+//     </div>
+//   );
+// }
+
+
+
+
+
+// app/profile/PeopleYouMayKnow.jsx
+"use client";
+import React, { useState } from "react";
+import Link from "next/link";
+import { Buttonborder } from "../components/Button";
+import LinkButton from "../button/Button";
+import FollowButton from '../components/FollowButton';
+import CollabButton from "../components/CollabButton";
+import {FIELD_LIMITS} from '../constents/constents';
+import {ProfileAvatar} from "../components/ProfileAvatar";
+
+import { TruncateText } from "../helper/truncateText";
+import FollowButtonUniversal from "../components/FollowButton";
+
+// function ProfileAvatar({ name, image, className=""}) {
+//   const [imgError, setImgError] = useState(false);
+
+//   if (!image || imgError) {
+//     return (
+//       <div className={`w-[60px] h-[60px] flex items-center justify-center bg-gray-200 text-gray-600 font-semibold rounded-[20px] ${className} `}>
+//         {name ? name.charAt(0).toUpperCase() : "?"}
+//       </div>
+//     );
+//   }
+
+//   return (
+//     <img
+//       src={image}
+//       alt={name}
+//       width={55}
+//       height={55}
+//       className={`rounded-[20px] w-[55px] h-[55px] object-cover border ${className} `}
+//       onError={() => setImgError(true)}
+//     />
+//   );
+// }
+
+export default function PeopleYouMayKnow({ users = [], currentUserId = null, limit = 2 }) {
+  const suggestions = (users && users.length ? users : []).filter((u) => u.id !== currentUserId);
+  const list = suggestions.slice(0, limit);
+
+  return (
+    <div className="p-5 bg-[#10151B] rounded-[25px] border border-gray-700">
+      <h2 className="text-white font-semibold text-[18px] my-2">People You May Know</h2>
+      <div className="space-y-5">
+        {list.map((person) => (
+          <div key={person.id} className="border-b border-gray-500 pb-4">
+            {/* Avatar + Name */}
+            <Link href={`/in/${person.username}`} className="flex items-center gap-3">
+              <ProfileAvatar name={person.name} image={person.avatar} />
+              <div>
+                <h4 className="font-semibold  text-white hover:underline">
+                  {TruncateText(person.name, FIELD_LIMITS.name)}
+                </h4>
+                <p className="text-xs text-gray-100">{TruncateText(person.headline || "", 40)}</p>
+              </div>
+            </Link>
+
+            {/* About */}
+ 
+            <p className="text-[12px] my-1 text-[#f5f5f5]">  {person.about && TruncateText(person.about, FIELD_LIMITS.youmaynowabout, true, "more")}</p>
+
+            {/* Buttons */}
+            <div className="mt-3 flex gap-2">
+              <div className="w-full md:w-[45%]">
+                {/* <FollowButton targetId={person.id} followclassName="w-full" /> */}
+                <FollowButtonUniversal
+  targetId={person.id}
+  targetType="user"
+  followclassName="w-full"
+/>
+              </div>
+              <div className="w-full md:w-[45%]">
+                <CollabButton targetId={person.id} collabclass="w-full" />
+              </div>
+            </div>
+          </div>
+        ))}
+
+        {list.length === 0 && <p className="text-sm text-gray-400">No suggestions yet.</p>}
+      </div>
+
+      {/* show "View All" if more users than limit */}
+      {suggestions.length > limit && (
+        <div className="text-center my-3">
+          <LinkButton showIcon={false} href="/collabs" name="View All" linkclassname="!text-[14px] " />
+        </div>
+      )}
+    </div>
+  );
+}
